@@ -2,7 +2,9 @@
 <html><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>My Bot</title>
+<title>My Bot</title><link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1a73e8">
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js");}</script>
 <style>
 body{font-family:sans-serif;margin:0;display:flex;flex-direction:column;height:100vh}
 #chat{flex:1;overflow:auto;padding:10px}
