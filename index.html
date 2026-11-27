@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Bot</title>
+<style>
+body{font-family:sans-serif;margin:0;display:flex;flex-direction:column;height:100vh}
+#chat{flex:1;overflow:auto;padding:10px}
+.m{margin:8px 0;padding:10px;border-radius:10px;max-width:85%;white-space:pre-wrap}
+.u{background:#d9ecff;margin-left:auto}
+.b{background:#eee}
+#bar{display:flex;gap:6px;padding:8px;border-top:1px solid #ccc}
+#in{flex:1;padding:10px;font-size:16px}
+button{padding:10px 16px}
+</style></head>
+<body>
+<div id="chat"></div>
+<div id="bar"><input id="in" placeholder="Type a message"><button onclick="send()">Send</button></div>
+<script>
+const MODEL="gemini-4-hydrogen";
+const SYSTEM="You are a friendly, helpful assistant. Keep answers short.";
+let key=localStorage.getItem("key");
+if(!key){key=prompt("Paste your API key");localStorage.setItem("key",key);}
+let history=[];
+const chat=document.getElementById("chat"),inp=document.getElementById("in");
+function add(t,c){const d=document.createElement("div");d.className="m "+c;d.textContent=t;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d;}
+async function send(){
+  const t=inp.value.trim(); if(!t)return; inp.value="";
+  add(t,"u"); history.push({role:"user",parts:[{text:t}]});
+  const w=add("...","b");
+  try{
+    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${key}`,{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({system_instruction:{parts:[{text:SYSTEM}]},contents:history})});
+    const j=await r.json();
+    const a=j.candidates?.[0]?.content?.parts?.[0]?.text||JSON.stringify(j);
+    w.textContent=a; history.push({role:"model",parts:[{text:a}]});
+  }catch(e){w.textContent="Error: "+e;}
+}
+inp.addEventListener("keydown",e=>{if(e.key==="Enter")send();});
+</script></body></html>
